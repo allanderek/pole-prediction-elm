@@ -20,6 +20,7 @@ import Msg exposing (Msg)
 import Pages.FormulaEEvent
 import Pages.FormulaOneSeason
 import Pages.FormulaOneSession
+import Pages.Home
 import Pages.OverUnder
 import Pages.Profile
 import Pages.Register
@@ -37,11 +38,7 @@ application model =
             case model.route of
                 Route.Home ->
                     { class = "home-page"
-                    , contents =
-                        [ Html.h1
-                            []
-                            [ Html.text "Welcome to Pole Prediction!" ]
-                        ]
+                    , contents = Pages.Home.view model
                     }
 
                 Route.Login ->
