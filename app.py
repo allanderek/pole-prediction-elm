@@ -52,7 +52,11 @@ OAUTH_STATE_TTL = datetime.timedelta(hours=1)
 
 
 def prune_oauth_states(now: datetime.datetime):
-    expired = [state for state, issued in oauth_states.items() if now - issued > OAUTH_STATE_TTL]
+    expired = [
+        state
+        for state, issued in oauth_states.items()
+        if now - issued > OAUTH_STATE_TTL
+    ]
     for state in expired:
         del oauth_states[state]
 
@@ -1203,6 +1207,7 @@ def get_formula_one_driver_standings(season: str):
                             when results.position = 8 then 1
                         else 0
                         end 
+                    else 0 -- qualifying, spring-qualifying score nothing
                 end
                 +
                 case when results.fastest_lap = 'true' and sessions.fastest_lap = 1 then 1 else 0 end
@@ -1281,11 +1286,12 @@ def get_formula_one_season_leaderboard(
 ):
     with db_transaction() as db:
         season_row = db.execute(
-            "SELECT prediction_deadline FROM formula_one_seasons WHERE year = ?", (season,)
+            "SELECT prediction_deadline FROM formula_one_seasons WHERE year = ?",
+            (season,),
         ).fetchone()
         prediction_deadline = season_row["prediction_deadline"] if season_row else None
-        deadline_passed = (
-            prediction_deadline is None or is_db_time_earlier_than_now(prediction_deadline)
+        deadline_passed = prediction_deadline is None or is_db_time_earlier_than_now(
+            prediction_deadline
         )
         # Before the deadline only return the current user's own predictions
         user_filter_clause = "" if deadline_passed else "and lines.user = :user_id"
@@ -1994,7 +2000,9 @@ def get_over_under_leaderboard(competition_id: int):
             (competition_id,),
         ).fetchall()
         # A voided question is excluded from scoring, so it gets no column either.
-        scored_questions = [question for question in questions if not question["voided"]]
+        scored_questions = [
+            question for question in questions if not question["voided"]
+        ]
 
         answer_rows = db.execute(
             """
