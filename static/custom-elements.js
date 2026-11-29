@@ -66,3 +66,66 @@ class SortableList extends HTMLElement {
 
 // Register the custom element
 customElements.define('sortable-list', SortableList);
+
+// A button that copies its `text` attribute to the clipboard, for example a
+// leaderboard formatted for pasting into Discord. Elm renders it with no
+// children (see Components.CopyButton), so the inner button created here is
+// never touched by Elm's virtual DOM. The text is read at click time, so it is
+// always whatever Elm last rendered.
+class CopyButton extends HTMLElement {
+  static get observedAttributes() {
+    return ['label'];
+  }
+
+  constructor() {
+    super();
+    this.button = null;
+    this.resetTimer = null;
+  }
+
+  connectedCallback() {
+    if (this.button) return;
+    this.button = document.createElement('button');
+    this.button.type = 'button';
+    this.button.className = 'copy-button';
+    this.button.textContent = this.label();
+    this.button.addEventListener('click', () => this.copy());
+    this.appendChild(this.button);
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this.resetTimer);
+  }
+
+  attributeChangedCallback() {
+    if (this.button && !this.resetTimer) {
+      this.button.textContent = this.label();
+    }
+  }
+
+  label() {
+    return this.getAttribute('label') || 'Copy';
+  }
+
+  copy() {
+    const text = this.getAttribute('text') || '';
+    const writing = navigator.clipboard
+      ? navigator.clipboard.writeText(text)
+      : Promise.reject(new Error('Clipboard not available'));
+    writing.then(
+      () => this.flash('Copied!'),
+      () => this.flash('Copy failed')
+    );
+  }
+
+  flash(message) {
+    clearTimeout(this.resetTimer);
+    this.button.textContent = message;
+    this.resetTimer = setTimeout(() => {
+      this.resetTimer = null;
+      this.button.textContent = this.label();
+    }, 2000);
+  }
+}
+
+customElements.define('copy-button', CopyButton);

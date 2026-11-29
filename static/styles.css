@@ -2372,3 +2372,30 @@ main.home-page {
         font-weight: 600;
     }
 }
+
+/* ---------------------------------------------------------------------------
+   Copy button (the copy-button custom element, see custom-elements.js)
+   --------------------------------------------------------------------------- */
+
+copy-button {
+    display: block;
+    margin-top: 0.75rem;
+}
+
+.copy-button {
+    padding: 0.4rem 0.75rem;
+    background: white;
+    color: #1a1a1a;
+    border: 1px solid #1a1a1a;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-button:hover {
+    background: #e10600;
+    border-color: #e10600;
+    color: white;
+}

@@ -24,6 +24,7 @@ module Types.FormulaOne exposing
     , seasonLeaderboardFromSeasonPredictionRows
     , seasonPredictionRowDecoder
     , sessionDecoder
+    , sessionLeaderboardToDiscordText
     , teamDecoder
     , teamId
     )
@@ -282,6 +283,59 @@ scoredPredictionRowsToSessionLeaderboard rows =
             |> List.sortBy .total
             |> List.reverse
     }
+
+
+{-| A plain-text version of the session leaderboard, suitable for pasting into
+a Discord channel. It is wrapped in a code fence so that Discord renders it in a
+fixed-width font and the columns line up. Equal totals share a rank, with the
+following rank skipped (1, 2, 2, 4).
+-}
+sessionLeaderboardToDiscordText : String -> SessionLeaderboard -> String
+sessionLeaderboardToDiscordText title leaderboard =
+    let
+        totals : List Int
+        totals =
+            List.map .total leaderboard.predictions
+
+        rankOf : SessionLeaderboardRow -> Int
+        rankOf row =
+            1 + List.length (List.filter (\total -> total > row.total) totals)
+
+        maxWidth : List String -> Int
+        maxWidth strings =
+            List.map String.length strings
+                |> List.maximum
+                |> Maybe.withDefault 0
+
+        rankWidth : Int
+        rankWidth =
+            maxWidth (List.map (rankOf >> String.fromInt) leaderboard.predictions)
+
+        nameWidth : Int
+        nameWidth =
+            maxWidth (List.map .userName leaderboard.predictions)
+
+        totalWidth : Int
+        totalWidth =
+            maxWidth (List.map String.fromInt totals)
+
+        toLine : SessionLeaderboardRow -> String
+        toLine row =
+            String.concat
+                [ String.padLeft rankWidth ' ' (String.fromInt (rankOf row))
+                , ". "
+                , String.padRight nameWidth ' ' row.userName
+                , "  "
+                , String.padLeft totalWidth ' ' (String.fromInt row.total)
+                ]
+    in
+    String.join "\n"
+        (List.concat
+            [ [ "```", title ]
+            , List.map toLine leaderboard.predictions
+            , [ "```" ]
+            ]
+        )
 
 
 type alias SeasonPredictionRow =

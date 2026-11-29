@@ -1,5 +1,6 @@
 module Pages.FormulaOneSession exposing (view)
 
+import Components.CopyButton
 import Components.FormulaOneEventInfo
 import Components.FormulaOneSessionEntry
 import Components.HttpStatus
@@ -26,6 +27,11 @@ import Types.FormulaOne
 view : Model key -> Types.FormulaOne.Session -> List (Html Msg)
 view model session =
     let
+        mEvent : Maybe Types.FormulaOne.Event
+        mEvent =
+            Model.getFromStatusDict session.season model.formulaOneEvents
+                |> Maybe.andThen (Helpers.List.findWith session.eventId .id)
+
         navigationSection : Html msg
         navigationSection =
             let
@@ -106,12 +112,6 @@ view model session =
 
         infoSection : Html msg
         infoSection =
-            let
-                mEvent : Maybe Types.FormulaOne.Event
-                mEvent =
-                    Model.getFromStatusDict session.season model.formulaOneEvents
-                        |> Maybe.andThen (Helpers.List.findWith session.eventId .id)
-            in
             Components.FormulaOneEventInfo.view
                 model
                 { title = session.name
@@ -482,12 +482,30 @@ view model session =
                                                     , Html.table [] scoredRows
                                                     ]
                                                 ]
+
+                                        discordTitle : String
+                                        discordTitle =
+                                            case mEvent of
+                                                Nothing ->
+                                                    session.name
+
+                                                Just event ->
+                                                    String.concat
+                                                        [ Types.FormulaOne.eventName event
+                                                        , " – "
+                                                        , session.name
+                                                        ]
                                     in
                                     Components.Section.view
                                         { title = "Leaderboard"
                                         , class = "formula-one-session-leaderboard"
                                         }
-                                        [ Html.ul [] (List.map viewRow leaderboard.predictions) ]
+                                        [ Html.ul [] (List.map viewRow leaderboard.predictions)
+                                        , Components.CopyButton.view
+                                            { label = "Copy"
+                                            , text = Types.FormulaOne.sessionLeaderboardToDiscordText discordTitle leaderboard
+                                            }
+                                        ]
                             in
                             Components.HttpStatus.view
                                 { viewFn = withLeaderboard
